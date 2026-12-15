@@ -1,0 +1,169 @@
+---
+import PassageDetails from '@/components/stories/PassageDetails.astro'
+import { Image } from 'astro:assets'
+import computer from '@/assets/stories/computer.png'
+import notebook from '@/assets/stories/notebook.png'
+import Layout from '@/layout/stories.astro'
+import { chapters, stories } from '@/lib/stories'
+
+const emphasis = [
+  'stories',
+  'It didn’t start quite that ambitiously.',
+  'This didn’t sit right with me.',
+  'Then came an idea.',
+  'entirely free.',
+]
+---
+
+<Layout view="classic">
+  <article>
+    {chapters.map(({ id, title, passages }) => (
+      <section id={id} aria-label={title}>
+        {id === 'intro' ? (
+          <Image class="computer" src={computer} alt="" width={480} loading="eager" fetchpriority="high" />
+        ) : passages[0].size === 'cover' ? (
+          <div class="title">
+            <Image src={id === 'ocw' ? notebook : computer} alt="" width={520} />
+            <h1>{title}</h1>
+          </div>
+        ) : (
+          <h2>{title}</h2>
+        )}
+        {passages.map(({ above, lead, text, size, link, figures }) => (
+          <div class="passage">
+            {[above, size === 'cover' ? '' : lead.replaceAll('*', ''), text].map(paragraph => {
+              if (!paragraph) return null
+              if (paragraph.startsWith('“')) {
+                return <blockquote>{paragraph}</blockquote>
+              }
+              const phrase = emphasis.find(text => paragraph.includes(text))
+              if (!phrase) return <p>{paragraph}</p>
+              const [before, after] = paragraph.split(phrase)
+              return (
+                <p>{before}<em>{phrase}{(phrase === 'stories' || phrase === 'entirely free.') && (
+                  <svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path
+                    pathLength="1" d="M2 8Q40 -1 98 4Q53 3 17 9"
+                  /></svg>
+                )}</em>{after}</p>
+              )
+            })}
+            <PassageDetails figures={figures} link={link} />
+          </div>
+        ))}
+        {id === 'intro' && (
+          <a class="next" href={`#${stories[0].slug}`} aria-label={`Read ${stories[0].title}`}>
+            <svg width="24" height="30" viewBox="0 0 24 30" fill="none" aria-hidden="true">
+              <path d="M12 2v24m-9-9 9 9 9-9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </a>
+        )}
+      </section>
+    ))}
+  </article>
+</Layout>
+
+<style>
+  article {
+    width: min(calc(100% - 48px), var(--measure));
+    margin: 0 auto;
+    font-size: clamp(20px, 1.3vw + 7px, 23px);
+    line-height: 1.55;
+    letter-spacing: -0.012em;
+    text-wrap: pretty;
+    padding-bottom: 12vh;
+  }
+  section + section { margin-top: 3.5em }
+  #intro {
+    font-size: clamp(21px, 1.36vw + 7px, 25px);
+    line-height: 1.47;
+    padding-top: max(calc(var(--bar) + 24px), 13vh);
+    min-height: 100svh;
+  }
+  img {
+    display: block;
+    margin-inline: auto;
+    width: min(52vw, 232px);
+    height: auto;
+    filter: contrast(1.06);
+    mix-blend-mode: multiply;
+  }
+  .computer {
+    width: clamp(150px, 23vh, 208px);
+    margin-bottom: clamp(34px, 5.4vh, 58px);
+  }
+  p + p, .passage + .passage { margin-top: 1em }
+  em { position: relative }
+  em svg {
+    position: absolute;
+    width: 106%;
+    height: .36em;
+    left: -3%;
+    bottom: -.07em;
+    stroke: var(--accent);
+    fill: none;
+    stroke-width: 2.5px;
+    stroke-linecap: round;
+    overflow: visible;
+  }
+  em:has(svg) { white-space: nowrap }
+  .next {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    margin: clamp(28px, 5vh, 60px) auto 0;
+  }
+  .next:hover { color: var(--accent) }
+  section:has(.title) { margin-top: 16vh }
+  .title { text-align: center }
+  h1 {
+    font: 460 3.25em/1 var(--serif);
+    letter-spacing: -.065em;
+    margin: .55em 0 .45em;
+  }
+  h2 {
+    font: 480 1.8em/1.1 var(--serif);
+    letter-spacing: -.045em;
+    margin-bottom: .65em;
+  }
+  blockquote {
+    font-style: italic;
+    font-size: 1.35em;
+    line-height: 1.25;
+    margin: 1.7em 0;
+    padding: .2em 0 0 .8em;
+    border-left: 3px solid var(--accent);
+  }
+  @media (max-width: 640px) {
+    #intro { padding-top: 95px }
+    .computer { width: 144px; margin-bottom: 34px }
+    section:has(.title) { margin-top: 10vh }
+    section + section { margin-top: 2.6em }
+  }
+
+  @keyframes draw { from { stroke-dashoffset: 1 } to { stroke-dashoffset: 0 } }
+  @keyframes read { from { color: #827e75 } to { color: var(--ink) } }
+  @keyframes arrive { from { transform: translateY(28px) rotate(-4deg) } to { transform: none } }
+  @media (prefers-reduced-motion: no-preference) {
+    .next { transition: transform .3s }
+    .next:hover { transform: translateY(5px) }
+    em path { stroke-dasharray: 1; animation: draw .8s .4s ease-out backwards }
+    @supports (animation-timeline: view()) {
+      section:not(#intro) :is(p, blockquote, h2) {
+        animation: read linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 32%;
+      }
+      .title img {
+        animation: arrive linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 45%;
+      }
+      #ocw-building em path {
+        animation: draw linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 40%;
+      }
+    }
+  }
+</style>

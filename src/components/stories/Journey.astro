@@ -1,0 +1,286 @@
+---
+import PassageDetails from './PassageDetails.astro'
+import { Image } from 'astro:assets'
+import computer from '@/assets/stories/computer.png'
+import { chapters, stories } from '@/lib/stories'
+
+const passages = chapters.flatMap(chapter => chapter.passages)
+const number = (n: number) => String(n).padStart(2, '0')
+---
+
+<div class="journey">
+  <h1>Stories by Aniketh Chenjeri</h1>
+  <div class="stage" aria-hidden="true">
+    <Image src={computer} width={760} alt="" loading="eager" />
+    <canvas></canvas>
+    <svg class="steam" viewBox="0 0 64 80">
+      <path d="M17 75C-2 50 36 41 14 14"/>
+      <path d="M34 71C14 52 55 38 30 5"/>
+      <path d="M49 76C32 58 67 48 52 30"/>
+    </svg>
+  </div>
+  <div class="manuscript">
+    {chapters.map(({ id, title, passages }) => {
+      const story = stories.find(item => item.chapters.some(chapter => chapter.id === id))
+      const storyNumber = story && `Story ${number(stories.indexOf(story) + 1)}`
+      return (
+        <section id={id} data-story={story?.slug} aria-label={title}>
+          {passages.map(({ scene, lead, text, above, theme, size, figures, link }, i) => {
+            const [start, emphasis, end] = lead.split('*')
+            const display = size ?? (lead.length > 90 ? 'long' : lead.length > 45 ? 'medium' : 'short')
+            return (
+              <div class="passage" data-scene={scene} data-tone={theme} id={i ? `${id}-${i + 1}` : undefined}>
+                <div class="copy">
+                  {story && !i && <h2>
+                    <span></span>
+                    {size === 'cover' ? storyNumber : title}
+                    {size === 'cover' && story.title !== lead && ` / ${story.title}`}
+                  </h2>}
+                  {above && <p>{above}</p>}
+                  <p class:list={['lead', display]}>{start}{emphasis && <em>{emphasis}{size === 'hero' &&
+                    <svg viewBox="0 0 350 19" preserveAspectRatio="none" aria-hidden="true"><path
+                      pathLength="1" d="M3 15Q120 -3 346 8Q211 6 44 16"
+                    /></svg>}</em>}{end}</p>
+                  {text && <p>{text}</p>}
+                  <PassageDetails figures={figures} link={link} />
+                </div>
+              </div>
+            )
+          })}
+        </section>
+      )
+    })}
+  </div>
+  <div class="controls" hidden>
+    <div class="turn">
+      <button class="prev" aria-label="Previous passage">
+        <svg viewBox="0 0 24 24"><path d="M12 21V3m-7 7 7-7 7 7" /></svg>
+      </button>
+      <button class="next" aria-label="Next passage">
+        <span class="down"><svg viewBox="0 0 24 24"><path d="M12 3v18m-7-7 7 7 7-7" /></svg></span>
+        <span class="cue">Scroll to begin</span>
+      </button>
+    </div>
+    <div class="position" aria-label="Reading progress">
+      <span class="current">01</span>
+      <div class="marks" aria-hidden="true">{passages.map(() => <i></i>)}</div>
+      <span class="total">{number(passages.length)}</span>
+    </div>
+  </div>
+</div>
+
+<script src="./journey/reader.ts"></script>
+
+<style>
+  h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+  .journey {
+    --edge: max(7vw, (100vw - 1510px) / 2);
+    --dock: clamp(78px, 12svh, 112px);
+    display: grid;
+    grid-template-columns: 48% 52%;
+    margin: auto;
+    max-width: 1760px;
+  }
+  .stage {
+    grid-area: 1 / 2;
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    place-items: center;
+    pointer-events: none;
+    margin: 0 4% 0 -5%;
+  }
+  .stage > * { grid-area: 1 / 1 }
+  .stage img { width: 73%; height: auto; mix-blend-mode: multiply; filter: contrast(1.08) }
+  .stage:has(.ready) img { visibility: hidden }
+  canvas {
+    width: 100%;
+    height: 100%;
+    mask-image: linear-gradient(to right, transparent, black 5% 95%, transparent),
+                linear-gradient(to bottom, transparent, black 10% 90%, transparent);
+    mask-composite: intersect;
+  }
+  .steam {
+    display: none;
+    position: absolute;
+    width: var(--steam-width);
+    left: var(--steam-x);
+    bottom: var(--steam-y);
+    transform: translateX(-50%);
+    fill: none;
+    stroke: #87603f;
+    stroke-width: 3;
+    stroke-linecap: round;
+    opacity: .46;
+  }
+  .stage:has(.ready).warm .steam { display: block }
+  .manuscript {
+    --top: calc(var(--bar) + var(--frame, 0px));
+    --reading-height: calc(100svh - var(--top) - var(--dock));
+    --inset: calc(var(--top) + var(--reading-height) * .11);
+    grid-area: 1 / 1;
+    margin-left: min(7vw, 125px);
+    padding-block: var(--inset) calc(var(--dock) + var(--reading-height) * .11);
+  }
+  section, .passage { scroll-margin-top: var(--inset) }
+  .passage {
+    min-height: calc(var(--reading-height) * .78);
+    display: grid;
+    align-items: center;
+    padding-block: max(22px, var(--reading-height) * .095);
+  }
+  .copy {
+    position: relative;
+    font: 400 clamp(19px, 1.65vw, 26px)/1.44 var(--serif);
+    letter-spacing: -.012em;
+    text-wrap: pretty;
+  }
+  h2 {
+    font: 550 13px var(--sans);
+    letter-spacing: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 1.8em;
+  }
+  h2 span { height: 2px; background: var(--accent); width: 24px }
+  p:not(.lead) { max-width: 95%; opacity: .86 }
+  p + p { margin-top: 1.5rem }
+  .lead {
+    font-weight: 440;
+    letter-spacing: -.045em;
+    line-height: 1.07;
+    text-wrap: balance;
+  }
+  .lead em { font-weight: 430; color: color-mix(in srgb, var(--accent) 80%, var(--ink)) }
+  .hero { font-size: clamp(48px, min(5.45vw, 9.4svh), 96px); line-height: 1.075; letter-spacing: -.055em }
+  .statement, .statement + p {
+    font-size: clamp(30px, 2.95vw, 52px);
+    font-weight: 440;
+    letter-spacing: -.036em;
+    line-height: 1.14;
+    max-width: none;
+    opacity: 1;
+    text-wrap: pretty;
+  }
+  .hero em { position: relative; color: inherit; white-space: nowrap }
+  .hero svg {
+    position: absolute;
+    left: -1%;
+    width: 103%;
+    bottom: -.055em;
+    height: .22em;
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 4;
+    stroke-linecap: round;
+    overflow: visible;
+  }
+  .short { font-size: clamp(48px, 5.1vw, 92px) }
+  .medium { font-size: clamp(36px, 3.65vw, 70px) }
+  .long { font-size: clamp(32px, 3.1vw, 59px); line-height: 1.12 }
+  .cover { font-size: min(12vw, 210px); line-height: .92; letter-spacing: -.07em }
+  .controls:not([hidden]), .position, .marks, .turn, .next { display: flex; align-items: center }
+  .controls {
+    position: fixed;
+    inset: auto 0 0;
+    height: var(--dock);
+    padding: 0 var(--edge);
+    justify-content: space-between;
+    font: 500 14px var(--sans);
+    background-color: var(--paper);
+  }
+  .controls::before {
+    content: '';
+    position: absolute;
+    inset: auto 0 100%;
+    height: 22px;
+    pointer-events: none;
+    background: linear-gradient(transparent, var(--paper) 85%);
+  }
+  .turn { gap: 10px }
+  .cue:empty { display: none }
+  .next { gap: 14px }
+  .prev:not([hidden]), .down {
+    display: grid;
+    height: 43px;
+    width: 43px;
+    place-items: center;
+    border-radius: 50%;
+    border: 1px solid color-mix(in srgb, var(--ink) 32%, transparent);
+  }
+  .turn svg { width: 21px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round }
+  .prev:hover, .next:hover .down { background: var(--ink); color: var(--paper) }
+  .position { gap: 15px; font: 12px ui-monospace, monospace; font-variant-numeric: tabular-nums }
+  .position span:last-child { opacity: .65 }
+  .marks { gap: 5px; max-width: 35vw }
+  .marks i { width: 2px; flex-shrink: 1; height: 9px; background: currentColor; opacity: .22 }
+  .marks i.on { background: var(--accent); opacity: 1 }
+  .marks i.active { height: 21px }
+  @keyframes rise {
+    0% { transform: translateY(4px); opacity: 0 }
+    42% { opacity: 1 }
+    100% { transform: translateY(-12px); opacity: 0 }
+  }
+  @keyframes underline { from { stroke-dashoffset: 1 } to { stroke-dashoffset: 0 } }
+  @media (prefers-reduced-motion: no-preference) {
+    .controls { transition: background-color .42s }
+    .steam path { animation: rise 3.4s ease-in-out infinite }
+    .steam path:nth-child(2) { animation-delay: -1s }
+    .steam path:nth-child(3) { animation-delay: -2s }
+    .hero path { stroke-dasharray: 1; animation: underline .8s ease-out .25s backwards }
+    .marks i { transition: height .22s, background-color .2s }
+  }
+  @media (max-width: 800px) {
+    .journey {
+      --frame: min(39svh, 85vw);
+      --dock: 66px;
+      --edge: 6.5vw;
+      display: block;
+    }
+    .stage {
+      z-index: 1;
+      margin: 0;
+      height: calc(var(--bar) + var(--frame));
+      padding-top: var(--bar);
+      background: var(--paper);
+      transition: background-color .42s;
+    }
+    .stage::after {
+      content: '';
+      position: absolute;
+      inset: 100% 0 auto;
+      height: 22px;
+      background: linear-gradient(var(--paper) 20%, transparent);
+    }
+    .stage img { width: min(60%, 36svh) }
+    .manuscript {
+      margin: calc(-1 * (var(--bar) + var(--frame))) auto 0;
+      width: min(87vw, 560px);
+    }
+    .copy { font-size: clamp(18px, 2.3svh, 22px); line-height: 1.34 }
+    .hero, .short { font-size: clamp(36px, min(11.2vw, 5.95svh), 66px) }
+    .cover { font-size: min(23vw, 12vh) }
+    .medium { font-size: clamp(29px, min(7.8vw, 4.2svh), 45px) }
+    .long { font-size: clamp(26px, min(7vw, 3.6svh), 42px) }
+    .statement, .statement + p { font-size: clamp(21px, min(6.5vw, 3.1svh), 32px) }
+    p:not(.lead) { max-width: none }
+    p + p { margin-top: 20px }
+    h2 { margin-bottom: 14px }
+    .prev:not([hidden]), .down { width: 37px; height: 37px }
+    .next { gap: 8px }
+    .controls { font-size: 13px }
+    .marks { gap: 3px }
+    .position { gap: 8px; font-size: 11px }
+  }
+  @media (max-height: 730px) and (max-width: 800px) {
+    .journey { --frame: 33svh }
+  }
+  @media (max-width: 360px) { .marks { gap: 2px; max-width: 23vw } }
+  @media (max-height: 600px) and (max-width: 800px) { .journey { --frame: 25svh; --dock: 54px } }
+  @media (prefers-reduced-motion: reduce) {
+    .stage { transition: none }
+  }
+</style>

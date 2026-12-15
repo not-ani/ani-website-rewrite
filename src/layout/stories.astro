@@ -1,0 +1,153 @@
+---
+import '@fontsource-variable/newsreader/standard.css'
+import '@fontsource-variable/newsreader/standard-italic.css'
+import { introduction, stories } from '@/lib/stories'
+
+interface Props {
+  view: 'classic' | '3d'
+}
+const classic = Astro.props.view === 'classic'
+---
+
+<!doctype html>
+<html lang="en" class:list={{ classic }}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Stories · Aniketh Chenjeri</title>
+    <meta name="description" content="How a friend’s search for precalculus notes led to OpenCourseWare, and how being a computer science TA led me to build Enkode." />
+  </head>
+  <body>
+    <header>
+      <a class="author" href="/" aria-label="Aniketh Chenjeri, home">
+        <svg width="31" height="32" viewBox="0 0 30 32" aria-hidden="true">
+          <path fill="var(--accent)" d="M4 1h22v2h2v23h-3v3h2v2H3v-2h2v-3H2V3h2z"/>
+          <rect x="5" y="4" width="20" height="16" rx="2" fill="#29231f"/>
+          <path fill="#fff6db" d="M10 8h2v4h-2zm8 0h2v4h-2zm-9 5h2v2H9zm2 2h8v2h-8zm8-2h2v2h-2z"/>
+          <path fill="#29231f" d="M6 22h2v2H6zm10 0h8v2h-8z"/>
+        </svg>
+        Aniketh Chenjeri
+      </a>
+      <button popovertarget="contents" aria-label="Contents">
+        <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M8 6h13M8 12h13M8 18h13M3 6h.5M3 12h.5M3 18h.5"/>
+        </svg>
+        Contents
+      </button>
+      <nav id="contents" popover aria-label="Stories">
+        <a href="#intro">{introduction.title}</a>
+        {stories.map((story, i) => (
+          <div>
+            <a class="story" href={`#${story.slug}`}>
+              <span>{String(i + 1).padStart(2, '0')}</span> {story.title}
+            </a>
+            {story.chapters.slice(1).map(chapter => <a href={`#${chapter.id}`}>{chapter.title}</a>)}
+          </div>
+        ))}
+        <a class="mode" href={classic ? '/stories' : '/stories/classic'}>
+          {classic ? 'View in 3D' : 'Read as text'} <span aria-hidden="true">→</span>
+        </a>
+      </nav>
+    </header>
+    <main aria-label="Stories"><slot /></main>
+    {classic && <footer><a href="#intro">Back to top ↑</a></footer>}
+  </body>
+</html>
+
+<script>
+  const menu = document.querySelector<HTMLElement>('#contents')!
+  const links = Array.from(menu.querySelectorAll<HTMLAnchorElement>('a[href^="#"]'))
+  const mode = menu.querySelector<HTMLAnchorElement>('.mode')!
+  menu.addEventListener('click', event => {
+    if (event.target instanceof Element && event.target.closest('a')) menu.hidePopover()
+  })
+  menu.addEventListener('beforetoggle', () => {
+    const active = document.querySelector('.passage[data-active]')?.closest('section')
+    const current = links.find(link => link.hash.slice(1) === active?.id) ?? links.filter(link =>
+      document.getElementById(link.hash.slice(1))!.getBoundingClientRect().top <= innerHeight / 2
+    ).pop() ?? links[0]
+    for (const link of links) link.removeAttribute('aria-current')
+    current.setAttribute('aria-current', 'location')
+    mode.hash = current.hash
+  })
+</script>
+
+<style is:global>
+  :root {
+    --paper: #faf8f2;
+    --ink: #23211d;
+    --accent: #f76121;
+    --serif: 'Newsreader Variable', Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --gutter: clamp(22px, 4.4vw, 84px);
+    --bar: clamp(68px, 10vh, 96px);
+    --measure: 655px;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--serif);
+    -webkit-font-smoothing: antialiased;
+  }
+  :root.classic { scroll-padding-top: calc(var(--bar) + 20px) }
+  :root[data-theme="peach"] { --paper: #ffede1 }
+  :root[data-theme="mint"] { --paper: #e2f4e8; --accent: #147961 }
+  :root[data-theme="night"] { --paper: #172033; --ink: #fff7e5; --accent: #ff874f }
+  * { box-sizing: border-box }
+  body, p, h1, h2, h3, blockquote { margin: 0 }
+  a { text-decoration: none; color: inherit }
+  button { font: inherit; cursor: pointer; color: inherit; background: none; border: none; padding: 0 }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px }
+  ::selection { background: #ffd7ad; color: #23211d }
+  @media (max-width: 800px) { :root { --bar: 62px } }
+  @media (prefers-reduced-motion: no-preference) {
+    :root { transition: background-color .42s, color .35s }
+    html.classic { scroll-behavior: smooth }
+  }
+</style>
+<style>
+  header, .author, button, nav a { display: flex; align-items: center }
+  header {
+    position: fixed;
+    z-index: 20;
+    top: 0;
+    width: 100%;
+    height: var(--bar);
+    padding: 0 var(--gutter);
+    justify-content: space-between;
+    font: 500 14px var(--sans);
+    background-color: var(--paper);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    header { transition: background-color .42s }
+  }
+  .author { gap: 10px; font: 560 22px/1 var(--serif); letter-spacing: -.04em; padding-top: 4px }
+  .author svg { margin-top: -5px }
+  .author:hover svg { transform: rotate(-8deg) }
+  button { gap: 9px; min-height: 44px }
+  button:hover { color: var(--accent) }
+  button svg { stroke: currentColor; stroke-linecap: round; stroke-width: 1.8; fill: none }
+  #contents {
+    inset: calc(var(--bar) - 10px) var(--gutter) auto auto;
+    margin: 0;
+    width: min(276px, 88vw);
+    max-height: calc(100svh - var(--bar) - 10px);
+    padding: 8px;
+    color: #23211d;
+    background: #fffefa;
+    border: 1px solid #201c101a;
+    border-radius: 14px;
+    box-shadow: 0 6px 24px #38260812;
+  }
+  nav a { gap: 10px; padding: 12px; border-radius: 7px }
+  .story { font: 550 20px var(--serif); letter-spacing: -.03em }
+  .story span { font: 12px monospace; color: #b84512 }
+  nav div a + a { padding-left: 36px; font-weight: 400 }
+  nav a:hover { background: #f4f2ec }
+  nav a[aria-current]::after { content: ''; margin-left: auto; width: 6px; height: 6px; border-radius: 50%; background: #f76121 }
+  .mode { margin-top: 8px; justify-content: space-between; color: #605d52; border-top: 1px solid #dedcd2; border-radius: 0 }
+  footer { text-align: center; padding: 2rem 0 4rem; font: 500 14px var(--sans) }
+  @media (max-width: 600px) {
+    .author { font-size: 19px; gap: 6px }
+    .author svg { width: 24px }
+    button { gap: 6px; font-size: 13px }
+  }
+</style>

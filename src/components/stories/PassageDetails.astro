@@ -1,0 +1,52 @@
+---
+import type { Passage } from '@/lib/stories'
+
+type Props = Pick<Passage, 'figures' | 'link'>
+const { figures, link } = Astro.props
+---
+
+{figures && (
+  <dl>
+    {figures.map(({ value, label }) => (
+      <div>
+        <dt>{label}</dt>
+        <dd>{value}</dd>
+      </div>
+    ))}
+  </dl>
+)}
+{link && (
+  <a href={link.href}>
+    {link.title} <span aria-hidden="true">{link.href.startsWith('/') ? '→' : '↗'}</span>
+  </a>
+)}
+
+<style>
+  dl {
+    display: flex;
+    gap: clamp(32px, 5vw, 88px);
+    margin: 1.5em 0 .3em;
+  }
+  dl div { display: flex; flex-direction: column-reverse; gap: .12em }
+  dt { font: 500 15px var(--sans); letter-spacing: 0 }
+  dd {
+    margin: 0;
+    font: 460 clamp(36px, 4.1vw, 64px)/1 var(--serif);
+    letter-spacing: -.045em;
+  }
+  a {
+    display: inline-block;
+    margin-top: 1.7em;
+    font: 550 15px var(--sans);
+    letter-spacing: 0;
+    border-bottom: 2px solid var(--accent);
+    padding-bottom: 5px;
+  }
+  a span { margin-left: .35em }
+  a:hover { border-color: currentColor }
+  @media (max-width: 800px) {
+    dl { margin-top: 1.15em }
+    dt, a { font-size: 14px }
+    a { margin-top: 1.4em }
+  }
+</style>
