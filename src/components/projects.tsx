@@ -1,11 +1,4 @@
-"use client";
-
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
+import { ChevronDown } from "lucide-react";
 
 const projects = [
   {
@@ -55,30 +48,21 @@ export function Projects() {
           </h2>
           <div className="h-px w-12 bg-foreground" />
         </div>
-        <Accordion
-          type="multiple"
-          defaultValue={projects.map((_, index) => `item-${index}`)}
-        >
-          {projects.map((project, index) => (
-            <AccordionItem
-              key={index}
-              value={`item-${index}`}
-              className="border-b border-border/40"
-            >
-              <AccordionTrigger className="py-3 hover:bg-muted/20 hover:no-underline px-0 transition-all duration-200">
-                <div className="flex items-center justify-between w-full pr-2">
-                  <a
-                    href={project.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-mono text-sm hover:text-foreground/80 text-blue-400 underline transition-colors duration-200"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    {project.title}
-                  </a>
-                </div>
-              </AccordionTrigger>
-              <AccordionContent className="pb-4">
+        <div>
+          {projects.map((project) => (
+            <details key={project.title} open className="group border-b border-border/40 last:border-b-0">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-md py-3 text-sm font-medium hover:bg-muted/20 [&::-webkit-details-marker]:hidden">
+                <a
+                  href={project.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-mono text-sm hover:text-foreground/80 text-blue-400 underline transition-colors duration-200"
+                >
+                  {project.title}
+                </a>
+                <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
+              </summary>
+              <div className="pb-4">
                 <div className="rounded-sm p-4">
                   <div className="space-y-3">
                     <p className="text-xs leading-relaxed text-foreground/80">
@@ -96,10 +80,10 @@ export function Projects() {
                     </div>
                   </div>
                 </div>
-              </AccordionContent>
-            </AccordionItem>
+              </div>
+            </details>
           ))}
-        </Accordion>
+        </div>
       </div>
     </section>
   );

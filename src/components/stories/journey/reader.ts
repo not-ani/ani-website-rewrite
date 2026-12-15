@@ -2,6 +2,9 @@ import type { SceneName } from './shots'
 import type { createScene } from './scene'
 
 const canvas = document.querySelector<HTMLCanvasElement>('.journey canvas')!
+const poster = document.querySelector<HTMLImageElement>('.stage img')!
+const desk = poster.src
+const loadScene = document.querySelector<HTMLButtonElement>('.load-scene')!
 const controls = document.querySelector<HTMLElement>('.controls')!
 const previous = controls.querySelector<HTMLButtonElement>('.prev')!
 const next = controls.querySelector<HTMLButtonElement>('.next')!
@@ -23,9 +26,21 @@ let current = -1
 let frame = 0
 let previousPose = -1
 
+let posterStory: string | undefined
+function showPoster() {
+  const story = stops[current].el.parentElement?.dataset.story ?? 'intro'
+  if (story === posterStory) return
+  posterStory = story
+  poster.src = poster.dataset[story] ?? desk
+}
+poster.addEventListener('error', () => {
+  if (poster.src !== desk) poster.src = desk
+})
+
 function select(index: number) {
   current = index
   const stop = stops[index]
+  if (!canvas.classList.contains('ready')) showPoster()
   const first = index === 0
   const last = index === stops.length - 1
   const nextStory = !last && stops[index + 1].story !== stop.story
@@ -67,7 +82,12 @@ function render(now: number) {
   }
   if (pose === previousPose) return
   const i = Math.floor(pose)
-  draw(stops[i].scene, (stops[i + 1] ?? stops[i]).scene, pose - i)
+  try {
+    if (!draw(stops[i].scene, (stops[i + 1] ?? stops[i]).scene, pose - i)) return
+  } catch {
+    fallback()
+    return
+  }
   canvas.classList.add('ready')
   previousPose = pose
 }
@@ -133,11 +153,42 @@ motion.addEventListener('change', measure)
 measure()
 controls.hidden = false
 
-if (canvas.getContext('webgl2', { alpha: true, antialias: true })) {
-  import('./scene').then(({ createScene }) => {
+function fallback() {
+  draw = undefined
+  canvas.classList.remove('ready')
+  showPoster()
+  loadScene.textContent = 'Retry 3D'
+  loadScene.hidden = false
+  loadScene.onclick = () => location.reload()
+}
+
+async function enableScene() {
+  loadScene.hidden = true
+  try {
+    const context = canvas.getContext('webgl2', { alpha: true, antialias: true })
+    if (!context) return
+    const { createScene } = await import('./scene')
+    if (context.isContextLost()) return fallback()
     draw = createScene(canvas)
-    canvas.addEventListener('webglcontextlost', () => canvas.classList.remove('ready'))
+    canvas.addEventListener('webglcontextlost', () => {
+      canvas.classList.remove('ready')
+      showPoster()
+    })
     canvas.addEventListener('webglcontextrestored', measure)
     measure()
-  })
+  } catch {
+    fallback()
+  }
+}
+
+const { connection } = navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }
+const limited = connection?.saveData || ['slow-2g', '2g'].includes(connection?.effectiveType ?? '')
+if (limited && !location.pathname.startsWith('/stories/3d')) {
+  loadScene.hidden = false
+  loadScene.onclick = () => {
+    loadScene.closest('nav')?.hidePopover()
+    void enableScene()
+  }
+} else {
+  void enableScene()
 }

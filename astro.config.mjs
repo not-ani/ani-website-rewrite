@@ -9,6 +9,7 @@ import { rehypeHeadingIds } from "@astrojs/markdown-remark";
 export default defineConfig({
   site: "https://www.anikethchenjeri.com",
   integrations: [react()],
+  build: { inlineStylesheets: "always" },
 
   markdown: {
     rehypePlugins: [rehypeHeadingIds],

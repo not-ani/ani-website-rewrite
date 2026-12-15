@@ -20,10 +20,10 @@ const emphasis = [
     {chapters.map(({ id, title, passages }) => (
       <section id={id} aria-label={title}>
         {id === 'intro' ? (
-          <Image class="computer" src={computer} alt="" width={480} loading="eager" fetchpriority="high" />
+          <Image class="computer" src={computer} alt="" width={400} format="avif" quality={55} loading="eager" fetchpriority="high" />
         ) : passages[0].size === 'cover' ? (
           <div class="title">
-            <Image src={id === 'ocw' ? notebook : computer} alt="" width={520} />
+            <Image src={id === 'ocw' ? notebook : computer} alt="" width={400} format="avif" quality={55} />
             <h1>{title}</h1>
           </div>
         ) : (

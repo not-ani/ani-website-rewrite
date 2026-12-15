@@ -32,7 +32,7 @@ It probably doesn’t — at least not in your day-to-day. You can continue writ
 
 Honestly, not long after CreekOCW started taking off, I knew I wanted to expand to other schools. I floated the idea as early as sophomore year and began the actual expansion work my junior year. Initially, the plan looked something like this:
 
-![image.png](https://moltmqa28u.ufs.sh/f/0q2U2s5hTRxUskgn8Zq4EJTgorvbadjFlBGViNL6wMk2nXZ9)
+![Separate OCW repositories for each school](../../assets/writing/ocw-forks.png)
 
 The assumption was that each school would independently create its own OpenCourseWare site by forking our codebase and hosting it themselves. This model seemed promising at first for a few reasons. It allowed for local and tailored content which is something we didn’t want to compromise on. It also gave students full autonomy over the creation and maintenance of their platforms. And, admittedly, it meant less direct work for me. I’d just maintain a centralized site while developers at each school managed their own forks, merging updates as needed.
 
@@ -44,7 +44,7 @@ This new approach is radically simpler and far more scalable. While it requires 
 
 Here’s what it looks like:
 
-![image.png](https://moltmqa28u.ufs.sh/f/0q2U2s5hTRxUBsvIlPWE0uwnJQ2oYcWqd8sOyV4hG3BM1bjS)
+![A shared OCW platform serving multiple schools](../../assets/writing/ocw-shared.png)
 
 We would make taking content from one school’s OCW to another trivial, like GitHub-style forking, which would allow students to iterate faster while maintaining autonomy over their own content.
 
@@ -58,7 +58,7 @@ We chose to go with convex as our db of choice in our last rewrite. In hindsight
 
 Here’s how our schema looks like now:
 
-![Screenshot 2025-10-15 at 4.03.18 PM.png](https://moltmqa28u.ufs.sh/f/0q2U2s5hTRxURiu73iWSpQNjr7z3BU1sDiWqZCkw86lH2AOI)
+![Convex database schema with the school field](../../assets/writing/ocw-schema.png)
 
 We just added the “school” field which would act as our identifier for which school a table belonged to.
 

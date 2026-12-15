@@ -1,10 +1,3 @@
-"use client";
-
-import {
-  HoverCard,
-  HoverCardContent,
-  HoverCardTrigger,
-} from "@/components/ui/hover-card";
 import { ArrowUpRight } from "lucide-react";
 
 const blogPosts = [
@@ -36,24 +29,23 @@ export function BlogPosts() {
         </div>
         <div className="space-y-0">
           {blogPosts.map((post, index) => (
-            <HoverCard key={index} openDelay={200} closeDelay={100}>
-              <HoverCardTrigger asChild>
-                <a
-                  href={post.link}
-                  className="group flex items-center justify-between border-b border-border/40 py-3 transition-colors hover:bg-muted/20"
-                >
-                  <span className="font-mono text-sm font-medium transition-colors duration-200">
-                    {post.title}
+            <div key={post.link} className="group relative">
+              <a
+                href={post.link}
+                aria-describedby={`post-preview-${index}`}
+                className="flex items-center justify-between border-b border-border/40 py-3 transition-colors hover:bg-muted/20"
+              >
+                <span className="font-mono text-sm font-medium transition-colors duration-200">
+                  {post.title}
+                </span>
+                <div className="flex items-center gap-2">
+                  <span className="text-[10px] text-muted-foreground">
+                    {post.date}
                   </span>
-                  <div className="flex items-center gap-2">
-                    <span className="text-[10px] text-muted-foreground">
-                      {post.date}
-                    </span>
-                    <ArrowUpRight className="h-3 w-3 text-muted-foreground transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                  </div>
-                </a>
-              </HoverCardTrigger>
-              <HoverCardContent className="w-80 border-border/40 bg-background/95 p-4 backdrop-blur-sm">
+                  <ArrowUpRight className="h-3 w-3 text-muted-foreground transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </div>
+              </a>
+              <div role="tooltip" id={`post-preview-${index}`} className="invisible absolute bottom-full left-1/2 z-10 w-80 max-w-full -translate-x-1/2 rounded-md border border-border/40 bg-background/95 p-4 opacity-0 shadow-md backdrop-blur-sm transition-opacity group-hover:visible group-hover:delay-200 group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
                 <div className="space-y-2">
                   <h3 className="font-mono text-sm font-semibold">
                     {post.title}
@@ -67,8 +59,8 @@ export function BlogPosts() {
                     <span>{post.readTime}</span>
                   </div>
                 </div>
-              </HoverCardContent>
-            </HoverCard>
+              </div>
+            </div>
           ))}
         </div>
       </div>

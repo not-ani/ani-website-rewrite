@@ -1,0 +1,38 @@
+<script is:inline>
+  (() => {
+    const system = matchMedia('(prefers-color-scheme: dark)')
+    const root = document.documentElement
+    function read() {
+      try { return localStorage.getItem('theme') || 'system' }
+      catch { return 'system' }
+    }
+    function apply(theme) {
+      root.dataset.mode = theme
+      root.classList.toggle('dark', theme === 'dark' || (theme === 'system' && system.matches))
+    }
+    apply(read())
+    system.addEventListener('change', () => apply(root.dataset.mode))
+    window.addEventListener('storage', event => {
+      if (event.key === 'theme') apply(read())
+    })
+    document.addEventListener('click', event => {
+      const menu = document.querySelector('#theme-menu')
+      if (!menu) return
+      const choice = event.target.closest('[data-theme-choice]')
+      if (choice) {
+        const theme = choice.dataset.themeChoice
+        apply(theme)
+        try { localStorage.setItem('theme', theme) } catch {}
+        menu.querySelector('summary').focus()
+      }
+      if (choice || !menu.contains(event.target)) menu.open = false
+    })
+    document.addEventListener('keydown', event => {
+      const menu = document.querySelector('#theme-menu[open]')
+      if (menu && event.key === 'Escape') {
+        menu.open = false
+        menu.querySelector('summary').focus()
+      }
+    })
+  })()
+</script>

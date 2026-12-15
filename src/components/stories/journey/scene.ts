@@ -42,7 +42,7 @@ export function createScene(canvas: HTMLCanvasElement) {
   let width = 0, height = 0
 
   return (from: SceneName, to: SceneName, position: number) => {
-    if (renderer.getContext().isContextLost()) return
+    if (renderer.getContext().isContextLost()) return false
     const a = shot(from), b = shot(to)
     const t = smoothstep(position, 0, 1)
     const mix = (v: number, w: number) => lerp(v, w, t)
@@ -168,5 +168,6 @@ export function createScene(canvas: HTMLCanvasElement) {
       stage.style.setProperty('--steam-y', `${(1 + lip.y) * height / 2}px`)
       stage.style.setProperty('--steam-width', `${Math.min(width, height / .9) * .085}px`)
     }
+    return true
   }
 }
